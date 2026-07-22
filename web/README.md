@@ -55,3 +55,9 @@ node node_modules/vinext/dist/cli.js deploy --dry-run --name bounty-verdict
 ```
 
 An actual public deployment is an explicit release action and is intentionally not part of the test command.
+
+After deployment, run the same HTTP 200 compliance check expected for a free OKX.AI A2MCP endpoint:
+
+```bash
+npm run smoke:public -- https://your-deployment.example
+```
