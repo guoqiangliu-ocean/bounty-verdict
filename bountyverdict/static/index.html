@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Evidence-first Web3 bounty intelligence for humans and agents.">
+  <title>BountyVerdict — Know before you build</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07110f;
+      --panel: rgba(16, 31, 27, .82);
+      --panel-2: rgba(22, 42, 36, .72);
+      --line: rgba(173, 255, 216, .14);
+      --text: #f1fff9;
+      --muted: #9ebbb0;
+      --mint: #73f7bb;
+      --cyan: #6be6ff;
+      --amber: #ffc96b;
+      --red: #ff7a88;
+      --shadow: 0 30px 80px rgba(0, 0, 0, .36);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(36, 176, 120, .20), transparent 32rem),
+        radial-gradient(circle at 88% 25%, rgba(44, 150, 184, .14), transparent 28rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 72%);
+    }
+
+    .shell { width: min(1120px, calc(100% - 36px)); margin: 0 auto; }
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 760; letter-spacing: -.02em; }
+    .mark {
+      display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line);
+      border-radius: 10px; color: var(--mint); background: rgba(115,247,187,.08); box-shadow: inset 0 0 18px rgba(115,247,187,.08);
+    }
+    .nav-meta { display: flex; gap: 16px; align-items: center; color: var(--muted); font-size: 13px; }
+    .live { display: flex; align-items: center; gap: 7px; }
+    .dot { width: 7px; height: 7px; border-radius: 99px; background: var(--mint); box-shadow: 0 0 12px var(--mint); }
+    .api-link { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line); }
+
+    .hero { padding: 72px 0 46px; text-align: center; }
+    .eyebrow { color: var(--mint); font-size: 12px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 19px auto 16px; max-width: 920px; font-size: clamp(48px, 8vw, 88px); line-height: .98; letter-spacing: -.065em; }
+    .hero p { max-width: 700px; margin: 0 auto; color: var(--muted); font-size: clamp(17px, 2.2vw, 21px); line-height: 1.55; }
+    .accent { color: var(--mint); }
+
+    .workspace {
+      position: relative; margin: 34px auto 76px; overflow: hidden;
+      border: 1px solid var(--line); border-radius: 24px; background: var(--panel); box-shadow: var(--shadow); backdrop-filter: blur(18px);
+    }
+    .workspace::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 1px rgba(255,255,255,.05); }
+    .tabs { display: flex; gap: 6px; padding: 13px; border-bottom: 1px solid var(--line); background: rgba(0,0,0,.12); }
+    .tab { border: 0; border-radius: 9px; padding: 9px 14px; color: var(--muted); background: transparent; cursor: pointer; font: inherit; font-weight: 650; }
+    .tab.active { color: var(--text); background: rgba(115,247,187,.10); }
+    .form-panel { padding: clamp(20px, 4vw, 36px); }
+    .form-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+    input, select {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 15px 16px; outline: none;
+      color: var(--text); background: rgba(0,0,0,.22); font: inherit; transition: border-color .18s, box-shadow .18s;
+    }
+    input:focus, select:focus { border-color: rgba(115,247,187,.55); box-shadow: 0 0 0 4px rgba(115,247,187,.08); }
+    button.primary {
+      border: 0; border-radius: 12px; padding: 0 22px; min-height: 52px; color: #062017; background: var(--mint);
+      cursor: pointer; font: inherit; font-weight: 800; white-space: nowrap; transition: transform .15s, filter .15s;
+    }
+    button.primary:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    button.primary:disabled { cursor: wait; opacity: .65; transform: none; }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; color: var(--muted); font-size: 12px; }
+    .example { padding: 6px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: transparent; cursor: pointer; }
+    .example:hover { color: var(--text); border-color: rgba(115,247,187,.32); }
+
+    .status { display: none; margin-top: 22px; padding: 15px 17px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); background: rgba(0,0,0,.16); }
+    .status.visible { display: block; }
+    .status.error { border-color: rgba(255,122,136,.34); color: #ffc4ca; }
+    .loader { display: inline-block; width: 12px; height: 12px; margin-right: 9px; border: 2px solid rgba(115,247,187,.25); border-top-color: var(--mint); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .search-results { display: none; padding: 0 clamp(20px, 4vw, 36px) 28px; }
+    .search-results.visible { display: block; }
+    .search-results h3 { margin: 0 0 12px; color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .candidate-grid { display: grid; gap: 9px; }
+    .candidate {
+      display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; width: 100%;
+      padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--text);
+      background: rgba(0,0,0,.16); text-align: left; cursor: pointer; font: inherit;
+    }
+    .candidate:hover { border-color: rgba(115,247,187,.35); }
+    .candidate small { color: var(--muted); }
+    .candidate .candidate-verdict { font-size: 12px; font-weight: 800; }
+
+    .result { display: none; border-top: 1px solid var(--line); }
+    .result.visible { display: block; }
+    .result-head { display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; padding: clamp(22px, 4vw, 36px); }
+    .score {
+      --score-color: var(--mint); display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%;
+      background: radial-gradient(circle at center, #10221c 59%, transparent 60%), conic-gradient(var(--score-color) calc(var(--score) * 1%), rgba(255,255,255,.07) 0);
+      box-shadow: inset 0 0 24px rgba(0,0,0,.35);
+    }
+    .score strong { font-size: 31px; letter-spacing: -.04em; }
+    .score small { display: block; color: var(--muted); font-size: 10px; text-align: center; letter-spacing: .08em; text-transform: uppercase; }
+    .result-title h2 { margin: 0 0 9px; font-size: clamp(22px, 3vw, 31px); line-height: 1.15; }
+    .result-title a { color: inherit; text-decoration: none; }
+    .repo { color: var(--muted); font-size: 13px; }
+    .verdict { padding: 9px 13px; border-radius: 999px; font-size: 13px; font-weight: 850; letter-spacing: .05em; }
+    .verdict.GO { color: var(--mint); background: rgba(115,247,187,.11); }
+    .verdict.CONDITIONAL { color: var(--amber); background: rgba(255,201,107,.11); }
+    .verdict.NO_GO { color: var(--red); background: rgba(255,122,136,.11); }
+    .verdict.UNKNOWN { color: var(--cyan); background: rgba(107,230,255,.11); }
+
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .metric { padding: 22px 24px; border-right: 1px solid var(--line); }
+    .metric:last-child { border-right: 0; }
+    .metric span { display: block; margin-bottom: 7px; color: var(--muted); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; }
+    .metric strong { font-size: 21px; }
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+    .card { padding: 28px; background: rgba(8, 20, 17, .96); }
+    .card h3 { margin: 0 0 16px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .list { margin: 0; padding: 0; list-style: none; display: grid; gap: 11px; }
+    .list li { position: relative; padding-left: 18px; line-height: 1.5; color: #d7eee5; }
+    .list li::before { content: ""; position: absolute; left: 1px; top: .63em; width: 6px; height: 6px; border-radius: 99px; background: var(--mint); }
+    .evidence a { color: var(--cyan); text-decoration: none; }
+    .next { grid-column: 1 / -1; padding: 24px 28px; background: rgba(115,247,187,.055); }
+    .next span { display: block; margin-bottom: 7px; color: var(--mint); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .next p { margin: 0; line-height: 1.55; }
+
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-bottom: 88px; }
+    .feature { padding: 24px; border: 1px solid var(--line); border-radius: 17px; background: var(--panel-2); }
+    .feature b { display: block; margin-bottom: 10px; font-size: 16px; }
+    .feature p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
+    footer { display: flex; justify-content: space-between; gap: 20px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      .hero { padding-top: 42px; }
+      .form-row, .result-head, .result-grid { grid-template-columns: 1fr; }
+      .candidate { grid-template-columns: 1fr auto; }
+      .candidate small { grid-column: 1 / -1; }
+      button.primary { min-height: 50px; }
+      .result-head { justify-items: start; }
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .metric:nth-child(2) { border-right: 0; }
+      .metric:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .features { grid-template-columns: 1fr; }
+      .next { grid-column: auto; }
+      footer { flex-direction: column; }
+      .nav-meta .api-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav>
+      <div class="brand"><span class="mark">✓</span> BountyVerdict</div>
+      <div class="nav-meta">
+        <span class="live"><span class="dot"></span> Evidence engine live</span>
+        <a class="api-link" href="/docs"><span class="api-label">API docs</span> ↗</a>
+      </div>
+    </nav>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Evidence-first Web3 opportunity intelligence</div>
+        <h1>Know if it is worth building <span class="accent">before you build.</span></h1>
+        <p>Live GitHub evidence turns a tempting bounty title into a defensible decision: payment proof, active competitors, linked pull requests, freshness, and the next move.</p>
+      </section>
+
+      <section class="workspace" aria-label="Bounty analysis workspace">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-mode="vet" role="tab">Verify one bounty</button>
+          <button class="tab" data-mode="search" role="tab">Discover candidates</button>
+        </div>
+
+        <div class="form-panel">
+          <form id="vet-form">
+            <div class="form-row">
+              <input id="issue-url" aria-label="GitHub issue URL" required value="https://github.com/eigenwallet/core/issues/431" placeholder="https://github.com/owner/repo/issues/123">
+              <button class="primary" type="submit">Run live verdict</button>
+            </div>
+            <div class="examples">
+              <span>Try:</span>
+              <button class="example" type="button" data-url="https://github.com/eigenwallet/core/issues/431">Claimable evidence</button>
+              <button class="example" type="button" data-url="https://github.com/eigenwallet/core/issues/747">Someone started</button>
+              <button class="example" type="button" data-url="https://github.com/MathNodes/meile-gui/issues/114">Maintainer hold</button>
+            </div>
+          </form>
+
+          <form id="search-form" hidden>
+            <div class="form-row">
+              <input id="search-query" aria-label="Search keywords" required value="USDC bounty blockchain" placeholder="e.g. USDC bounty Rust">
+              <button class="primary" type="submit">Search live issues</button>
+            </div>
+            <div class="examples"><span>Search excludes security work by default and ranks up to three live candidates.</span></div>
+          </form>
+
+          <div id="status" class="status" aria-live="polite"></div>
+          <section id="search-results" class="search-results" aria-live="polite">
+            <h3>Ranked candidates</h3>
+            <div id="candidate-grid" class="candidate-grid"></div>
+          </section>
+        </div>
+
+        <section id="result" class="result" aria-live="polite">
+          <div class="result-head">
+            <div id="score" class="score" style="--score:0"><div><strong>0</strong><small>claimability</small></div></div>
+            <div class="result-title">
+              <h2><a id="result-link" href="#" target="_blank" rel="noreferrer">—</a></h2>
+              <div id="repo" class="repo">—</div>
+            </div>
+            <div id="verdict" class="verdict UNKNOWN">UNKNOWN</div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><span>Reward found</span><strong id="reward">—</strong></div>
+            <div class="metric"><span>Linked PRs</span><strong id="prs">0</strong></div>
+            <div class="metric"><span>Work signals</span><strong id="workers">0</strong></div>
+            <div class="metric"><span>Payment proof</span><strong id="payment">0/25</strong></div>
+          </div>
+          <div class="result-grid">
+            <article class="card"><h3>Why this verdict</h3><ul id="reasons" class="list"></ul></article>
+            <article class="card evidence"><h3>Primary evidence</h3><ul id="evidence" class="list"></ul></article>
+            <article class="next"><span>Recommended next action</span><p id="next-action"></p></article>
+          </div>
+        </section>
+      </section>
+
+      <section class="features">
+        <article class="feature"><b>Competition, not comment count</b><p>Detects assignees, work-intent language, and pull requests cross-referenced in GitHub's public timeline.</p></article>
+        <article class="feature"><b>Payment claims stay claims</b><p>Separates explicit amounts, bounty labels, and platform statements from assumptions. No title becomes guaranteed income.</p></article>
+        <article class="feature"><b>Built for agent decisions</b><p>Structured JSON, evidence URLs, deterministic scores, and a concrete next action make every verdict reusable by other agents.</p></article>
+      </section>
+    </main>
+
+    <footer><span>BountyVerdict does not guarantee payment or replace maintainer confirmation.</span><span>Read-only · No wallet access · No code changes</span></footer>
+  </div>
+
+  <script>
+    const byId = id => document.getElementById(id);
+    const statusBox = byId('status');
+    const result = byId('result');
+    const searchResults = byId('search-results');
+    const buttons = [...document.querySelectorAll('button.primary')];
+
+    function setStatus(message, kind = 'loading') {
+      statusBox.className = `status visible ${kind === 'error' ? 'error' : ''}`;
+      statusBox.innerHTML = kind === 'loading' ? `<span class="loader"></span>${message}` : message;
+    }
+    function clearStatus() { statusBox.className = 'status'; statusBox.textContent = ''; }
+    function clearSearchResults() { searchResults.className = 'search-results'; byId('candidate-grid').textContent = ''; }
+    function setBusy(busy) { buttons.forEach(button => button.disabled = busy); }
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+    }
+    function scoreColor(verdict) {
+      return verdict === 'GO' ? 'var(--mint)' : verdict === 'CONDITIONAL' ? 'var(--amber)' : verdict === 'NO_GO' ? 'var(--red)' : 'var(--cyan)';
+    }
+    function rewardText(reward) {
+      if (reward.amount == null) return 'Not detected';
+      return `${Number(reward.amount).toLocaleString()} ${reward.currency || ''}`.trim();
+    }
+    function renderVerdict(data) {
+      clearStatus();
+      result.classList.add('visible');
+      const score = byId('score');
+      score.style.setProperty('--score', data.claimability_score);
+      score.style.setProperty('--score-color', scoreColor(data.verdict));
+      score.querySelector('strong').textContent = data.claimability_score;
+      byId('result-link').textContent = data.title;
+      byId('result-link').href = data.issue_url;
+      byId('repo').textContent = `${data.repository} · Issue #${data.issue_number} · ${data.state}`;
+      byId('verdict').textContent = data.verdict.replace('_', '-');
+      byId('verdict').className = `verdict ${data.verdict}`;
+      byId('reward').textContent = rewardText(data.reward);
+      byId('prs').textContent = data.competition.linked_pull_request_count;
+      byId('workers').textContent = data.competition.worker_intent_count;
+      byId('payment').textContent = `${data.score.payment_evidence}/25`;
+      byId('reasons').innerHTML = [...data.reasons, ...data.warnings].map(item => `<li>${escapeHtml(item)}</li>`).join('');
+      byId('evidence').innerHTML = data.evidence.slice(0, 7).map(item => `<li><a href="${escapeHtml(item.url)}" target="_blank" rel="noreferrer">${escapeHtml(item.label)}</a></li>`).join('');
+      byId('next-action').textContent = data.next_action;
+      result.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    }
+    function renderSearch(data) {
+      if (!data.candidates.length) throw new Error('No qualifying candidate returned. Try broader keywords.');
+      searchResults.classList.add('visible');
+      byId('candidate-grid').innerHTML = data.candidates.map((candidate, index) => `
+        <button class="candidate" type="button" data-candidate-index="${index}">
+          <span>${escapeHtml(candidate.title)}</span>
+          <span class="candidate-verdict">${escapeHtml(candidate.verdict)}</span>
+          <small>${candidate.claimability_score}/100 · ${escapeHtml(rewardText(candidate.reward))}</small>
+        </button>`).join('');
+      document.querySelectorAll('[data-candidate-index]').forEach(button => button.addEventListener('click', () => {
+        renderVerdict(data.candidates[Number(button.dataset.candidateIndex)]);
+      }));
+      renderVerdict(data.candidates[0]);
+      const count = data.candidates.length;
+      byId('repo').textContent += ` · best of ${count} live candidate${count === 1 ? '' : 's'}`;
+    }
+    async function postJson(path, payload) {
+      setBusy(true);
+      setStatus('Collecting issue state, comments, and linked pull requests…');
+      result.classList.remove('visible');
+      clearSearchResults();
+      try {
+        const response = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.detail || body.error || `Request failed (${response.status})`);
+        return body;
+      } finally { setBusy(false); }
+    }
+
+    byId('vet-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      try { renderVerdict(await postJson('/v1/vet', {issue_url: byId('issue-url').value.trim()})); }
+      catch (error) { setStatus(escapeHtml(error.message), 'error'); }
+    });
+    byId('search-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      try { renderSearch(await postJson('/v1/search', {query: byId('search-query').value.trim(), exclude_security: true, limit: 3})); }
+      catch (error) { setStatus(escapeHtml(error.message), 'error'); }
+    });
+    document.querySelectorAll('.example[data-url]').forEach(button => button.addEventListener('click', () => {
+      byId('issue-url').value = button.dataset.url;
+      byId('vet-form').requestSubmit();
+    }));
+    document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(item => item.classList.toggle('active', item === tab));
+      const vet = tab.dataset.mode === 'vet';
+      byId('vet-form').hidden = !vet;
+      byId('search-form').hidden = vet;
+      clearStatus(); clearSearchResults(); result.classList.remove('visible');
+    }));
+  </script>
+</body>
+</html>
