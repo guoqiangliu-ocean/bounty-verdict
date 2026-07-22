@@ -33,33 +33,9 @@ Software Services
 }
 ```
 
-## Service 2
-
-**Name:** Discover Claimable Web3 Bounties
-
-**Description:** Search live GitHub issues using skill, currency, or ecosystem keywords. Filters security work when requested and ranks candidates by availability, competition, payment evidence, and freshness. Returns structured evidence rather than unverified recommendations.
-
-**Price:** 0 USDT during launch
-
-**Endpoint:** `https://<deployment-domain>/v1/search`
-
-**Method:** POST
-
-**Example input:**
-
-```json
-{
-  "query": "USDC bounty blockchain",
-  "min_reward_usd": 100,
-  "exclude_security": true,
-  "limit": 3
-}
-```
-
 ## Review notes
 
 - Both endpoints return HTTP 200 JSON without x402 because they are free launch services.
 - Public HTTPS deployment is required before registration.
 - No wallet, signing, repository write, or private GitHub data is requested.
-- `/health` returns deployment status and `/docs` exposes the OpenAPI schema.
-
+- `/health` returns deployment status, `/docs` explains the contract, and `/openapi.json` exposes the OpenAPI 3.1 schema.

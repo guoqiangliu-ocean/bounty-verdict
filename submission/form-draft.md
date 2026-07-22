@@ -33,9 +33,15 @@ The launch endpoints are free to accelerate adoption and collect ratings. A late
 
 ## Award fit
 
-- **Best Product:** a complete human dashboard plus reusable API and transparent evidence model.
-- **Software Utility:** structured, repeatable pre-work screening for any coding agent.
-- **Creative Genius:** treats “claimability” as a first-class economic signal instead of another search ranking.
+- **Primary — Software Utility:** structured, repeatable pre-work screening for any coding agent.
+- **Secondary — Best Product:** a complete human dashboard plus reusable API and transparent evidence model.
+
+## ASP registration fields
+
+- **Type:** A2MCP
+- **Price:** 0 USDT per call
+- **Endpoint:** `https://<deployment-domain>/v1/vet`
+- **API documentation:** `https://<deployment-domain>/docs`
 
 ## Links to complete before submission
 
@@ -43,4 +49,3 @@ The launch endpoints are free to accelerate adoption and collect ratings. A late
 - Public demo:
 - GitHub:
 - X post:
-

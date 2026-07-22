@@ -122,4 +122,16 @@ test("exposes health and validates the public vet API contract", async () => {
   const preflight = await workerFetch("/v1/vet", { method: "OPTIONS" });
   assert.equal(preflight.status, 204);
   assert.equal(preflight.headers.get("access-control-allow-origin"), "*");
+
+  const docs = await workerFetch("/docs", {
+    headers: { accept: "text/html" },
+  });
+  assert.equal(docs.status, 200);
+  assert.match(await docs.text(), /Evidence before engineering/i);
+
+  const openapi = await workerFetch("/openapi.json");
+  assert.equal(openapi.status, 200);
+  const specification = await openapi.json();
+  assert.equal(specification.openapi, "3.1.0");
+  assert.ok(specification.paths["/v1/vet"]);
 });

@@ -26,6 +26,8 @@ BountyVerdict makes those hidden costs visible before engineering time is spent.
 - `/docs` — OpenAPI explorer for agents and developers.
 - `/health` — deployment health check.
 
+The reference Python service lives at the repository root. The competition-ready Cloudflare/A2MCP deployment lives in [`web/`](web/) and exposes the focused `/v1/vet`, `/docs`, `/openapi.json`, and `/health` surface used by the public demo.
+
 ## Example
 
 ```bash

@@ -26,7 +26,7 @@ Voiceover: “A hard blocker overrides the score. If another implementation PR e
 
 ## 70–84 seconds — agent-ready API
 
-Screen: `/docs`, then the JSON response from `POST /v1/vet`.
+Screen: `/docs`, the OpenAPI contract, then the JSON response from `POST /v1/vet`.
 
 Voiceover: “The same verdict is available as a free structured API, so any OKX.AI agent can filter opportunities before coding, negotiating, or hiring.”
 
@@ -35,4 +35,3 @@ Voiceover: “The same verdict is available as a free structured API, so any OKX
 Screen: BountyVerdict logo and tagline.
 
 Voiceover: “BountyVerdict. Know if it is worth building before you build.”
-

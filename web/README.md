@@ -24,6 +24,8 @@ The application is read-only. It never connects a wallet, changes a repository, 
 
 The endpoint returns HTTP 200 with `{ "ok": true, "version": "v1", "result": ... }` when the public evidence was collected. Invalid input and GitHub upstream failures return structured non-200 errors. `OPTIONS /v1/vet` supports public CORS and `GET /health` exposes a deployment health check.
 
+`GET /docs` provides human-readable usage notes and `GET /openapi.json` exposes the OpenAPI 3.1 contract.
+
 GitHub comments and timeline records are paginated with a fixed request budget. If either evidence stream is incomplete, the engine fails closed and cannot return `GO`.
 
 ## Local development
