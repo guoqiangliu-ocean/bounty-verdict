@@ -41,7 +41,7 @@ const verdict = await request("/v1/vet", {
   method: "POST",
   headers: { "content-type": "application/json" },
   body: JSON.stringify({
-    issue_url: "https://github.com/eigenwallet/core/issues/431",
+    issue_url: "https://github.com/haveno-dex/haveno/issues/1093",
     claimed_reward: "1 XMR",
   }),
 });
